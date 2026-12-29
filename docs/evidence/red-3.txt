@@ -1,0 +1,69 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (325.6723ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (1.9759ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (7.8814ms)
+✔ hai lịch liền kề đều được nhận (10.5869ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (9.0305ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (5.433ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (32.2946ms)
+✔ hủy lịch không tồn tại trả 404 (2.69ms)
+✔ hủy lại lịch đơn đã hủy trả 409 và giữ nguyên trạng thái (238.6406ms)
+✔ hủy các buổi còn lại từ một buổi đã hủy trả 409 và không hủy các buổi sau (28.3719ms)
+✔ hủy lịch đơn đã qua ngày trả 409 và giữ trạng thái booked (4.3984ms)
+✔ hủy lịch đơn đúng thời điểm bắt đầu trả 409 và giữ trạng thái booked (10.4847ms)
+✔ hủy các buổi còn lại từ một buổi đã bắt đầu trả 409 và không hủy các buổi sau (9.853ms)
+✔ hủy lịch đơn trước giờ bắt đầu 1 phút thành công và mở lại khung giờ (14.8282ms)
+✖ hủy các buổi còn lại cùng ngày không hủy buổi đã bắt đầu sớm hơn trong ngày đó (239.2991ms)
+✖ MyBookingsView hiển thị thông báo lỗi hủy lịch bên trong hộp thoại xác nhận (0.9902ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1040.482
+
+✖ failing tests:
+
+test at tests\cancel-rules.test.js:142:1
+✖ hủy các buổi còn lại cùng ngày không hủy buổi đã bắt đầu sớm hơn trong ngày đó (239.2991ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+      2,
+      3
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:165:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 2, 3 ],
+    expected: [ 2, 3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-rules.test.js:177:1
+✖ MyBookingsView hiển thị thông báo lỗi hủy lịch bên trong hộp thoại xác nhận (0.9902ms)
+  AssertionError [ERR_ASSERTION]: Hộp thoại xác nhận cần vùng thông báo lỗi role="alert"
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:179:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import {useCallback, useEffect, useState} from \'react\';\nimport {formatDateVN} from \'./date.js\';\n\nexport default function MyBookingsView() {\n  const [bookings, setBookings] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(\'\');\n  const [confirmTarget, setConfirmTarget] = useState(null);\n  const [cancelling, setCancelling] = useState(false);\n\n  const loadBookings = useCallback(async () => {\n    setLoading(true);\n    setError(\'\');\n    try {\n      const response = await fetch(\'/api/bookings?owner=Nam\');\n      if (!response.ok) throw new Error(\'Không tải được lịch của tôi\');\n      const data = await response.json();\n      setBookings(data);\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setLoading(false);\n    }\n  }, []);\n\n  useEffect(() => {\n    loadBookings();\n  }, [loadBookings]);\n\n  const handleConfirmCancel = async (scope = \'single\') => {\n    if (!confirmTarget) return;\n    setCancelling(true);\n    setError(\'\');\n    try {\n      const response = await fetch(`/api/bookings/${confirmTarget.id}/cancel`, {\n        method: \'PATCH\',\n        headers: {\'content-type\': \'application/json\'},\n        body: JSON.stringify({scope}),\n      });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || \'Không thể hủy lịch\');\n      const cancelledIds = new Set(\n        Array.isArray(result.cancelledIds) ? result.cancelledIds : [confirmTarget.id],\n      );\n      setBookings((prev) =>\n        prev.map((item) => (cancelledIds.has(item.id) ? {...item, status: \'cancelled\'} : item)),\n      );\n      setConfirmTarget(null);\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setCancelling(false);\n    }\n  };\n\n  return (\n    <section className="page-section">\n      <h1 className="page-title">Lịch của tôi</h1>\n\n      {error && <p className="feedback error">{error}</p>}\n\n      {loading ? (\n        <p className="muted-text">Đang tải lịch đặt...</p>\n      ) : bookings.length === 0 ? (\n        <p className="muted-text">Chưa có lịch đặt nào.</p>\n      ) : (\n        <div className="card-grid">\n          {bookings.map((booking) => {\n            const isBooked = booking.status === \'booked\';\n            return (\n              <article key={booking.id} className="card">\n                <h2 className="card-title">{booking.title}</h2>\n                <p className="card-meta">{booking.roomName}</p>\n                <p className="card-meta">\n                  {formatDateVN(booking.date)} · {booking.startTime}–{booking.endTime}\n                </p>\n                <div className="status-row">\n                  <span className={`status-badge ${isBooked ? \'booked\' : \'cancelled\'}`}>\n                    {isBooked ? \'Đã đặt\' : \'Đã hủy\'}\n                  </span>\n                  {booking.seriesId && <span className="series-badge">Lặp hằng tuần</span>}\n                </div>\n                {isBooked && (\n                  <div className="card-actions">\n                    <button\n                      type="button"\n                      className="btn-cancel"\n                      onClick={() => setConfirmTarget(booking)}\n                    >\n                      Hủy lịch\n                    </button>\n                  </div>\n                )}\n              </article>\n            );\n          })}\n        </div>\n      )}\n\n      {confirmTarget && (\n        <div className="modal-backdrop" role="presentation" onClick={() => !cancelling && setConfirmTarget(null)}>\n          <div\n            className="modal"\n            role="dialog"\n            aria-modal="true"\n            aria-labelledby="cancel-dialog-title"\n            onClick={(event) => event.stopPropagation()}\n          >\n            <h2 id="cancel-dialog-title" className="modal-title">\n              Xác nhận hủy lịch\n            </h2>\n            <p className="modal-body">\n              Bạn có chắc muốn hủy lịch &ldquo;{confirmTarget.title}&rdquo; tại {confirmTarget.roomName} vào{\' \'}\n              {formatDateVN(confirmTarget.date)} ({confirmTarget.startTime}–{confirmTarget.endTime})?\n            </p>\n            <div className="modal-actions">\n              <button\n                type="button"\n                className="btn-secondary"\n                disabled={cancelling}\n                onClick={() => setConfirmTarget(null)}\n              >\n                Quay lại\n              </button>\n              {confirmTarget.seriesId ? (\n                <>\n                  <button\n                    type="button"\n                    className="btn-cancel"\n                    disabled={cancelling}\n                    onClick={() => handleConfirmCancel(\'single\')}\n                  >\n                    {cancelling ? \'Đang hủy...\' : \'Chỉ hủy buổi này\'}\n                  </button>\n                  <button\n                    type="button"\n                    className="btn-primary"\n                    disabled={cancelling}\n                    onClick={() => handleConfirmCancel(\'following\')}\n                  >\n                    {cancelling ? \'Đang hủy...\' : \'Hủy các buổi còn lại\'}\n                  </button>\n                </>\n              ) : (\n                <button\n                  type="button"\n                  className="btn-primary"\n                  disabled={cancelling}\n                  onClick={() => handleConfirmCancel(\'single\')}\n                >\n                  {cancelling ? \'Đang hủy...\' : \'Xác nhận hủy\'}\n                </button>\n              )}\n            </div>\n          </div>\n        </div>\n      )}\n    </section>\n  );\n}\n',
+    expected: /role="alert"/,
+    operator: 'match',
+    diff: 'simple'
+  }

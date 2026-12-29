@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
 import {after, before, test} from 'node:test';
 import {startTestServer} from './support/app-server.js';
 
@@ -133,4 +137,46 @@ test('hủy lịch đơn trước giờ bắt đầu 1 phút thành công và m�
   const rooms = (await app.api('/api/rooms?date=2026-12-29')).body;
   const room1 = rooms.find((room) => room.id === 1);
   assert.equal(room1.bookedSlots.some((slot) => slot.startTime === '10:01'), false);
+});
+
+test('hủy các buổi còn lại cùng ngày không hủy buổi đã bắt đầu sớm hơn trong ngày đó', async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), 'booking-series-edge-'));
+  const dbPath = join(tempDir, 'edge.db');
+  const seedDb = new DatabaseSync(dbPath);
+  seedDb.exec(`
+    CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT NOT NULL, capacity INTEGER NOT NULL);
+    CREATE TABLE bookings (
+      id INTEGER PRIMARY KEY, room_id INTEGER NOT NULL REFERENCES rooms(id), owner TEXT NOT NULL,
+      title TEXT NOT NULL, date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'booked', series_id TEXT
+    );
+    INSERT INTO rooms (id, name, capacity) VALUES (1, 'Phòng Sen', 6);
+    INSERT INTO bookings (id, room_id, owner, title, date, start_time, end_time, status, series_id) VALUES
+      (1, 1, 'Nam', 'Chuỗi cùng ngày', '2026-12-29', '09:00', '09:30', 'booked', 'series-edge-1'),
+      (2, 1, 'Nam', 'Chuỗi cùng ngày', '2026-12-29', '11:00', '12:00', 'booked', 'series-edge-1'),
+      (3, 1, 'Nam', 'Chuỗi cùng ngày', '2027-01-05', '11:00', '12:00', 'booked', 'series-edge-1');
+  `);
+  seedDb.close();
+
+  const edgeApp = await startTestServer({DB_PATH: dbPath, APP_NOW: '2026-12-29T10:00:00+07:00'});
+  try {
+    const response = await edgeApp.api('/api/bookings/2/cancel', 'PATCH', {scope: 'following'});
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body.cancelledIds, [2, 3]);
+
+    const rows = (await edgeApp.listBookings()).sort((a, b) => a.id - b.id);
+    assert.equal(rows[0].status, 'booked');
+    assert.equal(rows[1].status, 'cancelled');
+    assert.equal(rows[2].status, 'cancelled');
+  } finally {
+    await edgeApp.stop();
+    rmSync(tempDir, {recursive: true, force: true});
+  }
+});
+
+test('MyBookingsView hiển thị thông báo lỗi hủy lịch bên trong hộp thoại xác nhận', () => {
+  const source = readFileSync(new URL('../src/MyBookingsView.jsx', import.meta.url), 'utf8');
+  assert.match(source, /role="alert"/, 'Hộp thoại xác nhận cần vùng thông báo lỗi role="alert"');
+  assert.match(source, /cancelError/, 'Cần state lỗi riêng hiển thị ngay trong hộp thoại xác nhận');
+  assert.match(source, /response\.status === 409/, 'Cần tải lại danh sách khi gặp lỗi xung đột 409');
 });
