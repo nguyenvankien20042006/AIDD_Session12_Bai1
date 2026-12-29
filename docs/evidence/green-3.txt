@@ -1,0 +1,28 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (281.9749ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (2.0585ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (8.4774ms)
+✔ hai lịch liền kề đều được nhận (12.3774ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (8.0625ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (5.9181ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (24.0158ms)
+✔ hủy lịch không tồn tại trả 404 (1.9336ms)
+✔ hủy lại lịch đơn đã hủy trả 409 và giữ nguyên trạng thái (246.1809ms)
+✔ hủy các buổi còn lại từ một buổi đã hủy trả 409 và không hủy các buổi sau (20.4389ms)
+✔ hủy lịch đơn đã qua ngày trả 409 và giữ trạng thái booked (2.8709ms)
+✔ hủy lịch đơn đúng thời điểm bắt đầu trả 409 và giữ trạng thái booked (5.8465ms)
+✔ hủy các buổi còn lại từ một buổi đã bắt đầu trả 409 và không hủy các buổi sau (5.9318ms)
+✔ hủy lịch đơn trước giờ bắt đầu 1 phút thành công và mở lại khung giờ (7.9006ms)
+✔ hủy các buổi còn lại cùng ngày không hủy buổi đã bắt đầu sớm hơn trong ngày đó (212.6505ms)
+✔ MyBookingsView hiển thị thông báo lỗi hủy lịch bên trong hộp thoại xác nhận (0.4521ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 988.8397

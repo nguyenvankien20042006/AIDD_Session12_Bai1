@@ -207,15 +207,24 @@ createServer(async (request, response) => {
 
     let cancelledIds = [];
     if (scope === 'following' && existing.seriesId) {
-      cancelledIds = db
-        .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date)
-        .map((row) => row.id);
+      const candidates = db
+        .prepare(
+          "SELECT id, date, start_time AS startTime FROM bookings WHERE series_id = ? AND status = 'booked' AND (date > ? OR (date = ? AND start_time >= ?)) ORDER BY date ASC, start_time ASC, id ASC",
+        )
+        .all(existing.seriesId, existing.date, existing.date, existing.startTime);
+      cancelledIds = candidates.filter((row) => !hasBookingStarted(row)).map((row) => row.id);
       if (cancelledIds.length > 0) {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
-          existing.seriesId,
-          existing.date,
-        );
+        const cancelStmt = db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status = 'booked'");
+        db.exec('BEGIN');
+        try {
+          for (const id of cancelledIds) {
+            cancelStmt.run(id);
+          }
+          db.exec('COMMIT');
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
+        }
       }
     } else {
       if (existing.status === 'booked') {

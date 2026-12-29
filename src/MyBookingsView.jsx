@@ -6,6 +6,7 @@ export default function MyBookingsView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const [cancelling, setCancelling] = useState(false);
 
   const loadBookings = useCallback(async () => {
@@ -27,9 +28,20 @@ export default function MyBookingsView() {
     loadBookings();
   }, [loadBookings]);
 
+  const closeConfirmDialog = () => {
+    setConfirmTarget(null);
+    setCancelError('');
+  };
+
+  const openConfirmDialog = (booking) => {
+    setCancelError('');
+    setConfirmTarget(booking);
+  };
+
   const handleConfirmCancel = async (scope = 'single') => {
     if (!confirmTarget) return;
     setCancelling(true);
+    setCancelError('');
     setError('');
     try {
       const response = await fetch(`/api/bookings/${confirmTarget.id}/cancel`, {
@@ -38,16 +50,23 @@ export default function MyBookingsView() {
         body: JSON.stringify({scope}),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Không thể hủy lịch');
+      if (!response.ok) {
+        const message = result.error || 'Không thể hủy lịch';
+        setCancelError(message);
+        if (response.status === 409) {
+          await loadBookings();
+        }
+        return;
+      }
       const cancelledIds = new Set(
         Array.isArray(result.cancelledIds) ? result.cancelledIds : [confirmTarget.id],
       );
       setBookings((prev) =>
         prev.map((item) => (cancelledIds.has(item.id) ? {...item, status: 'cancelled'} : item)),
       );
-      setConfirmTarget(null);
+      closeConfirmDialog();
     } catch (err) {
-      setError(err.message);
+      setCancelError(err.message || 'Không thể hủy lịch');
     } finally {
       setCancelling(false);
     }
@@ -85,7 +104,7 @@ export default function MyBookingsView() {
                     <button
                       type="button"
                       className="btn-cancel"
-                      onClick={() => setConfirmTarget(booking)}
+                      onClick={() => openConfirmDialog(booking)}
                     >
                       Hủy lịch
                     </button>
@@ -98,7 +117,7 @@ export default function MyBookingsView() {
       )}
 
       {confirmTarget && (
-        <div className="modal-backdrop" role="presentation" onClick={() => !cancelling && setConfirmTarget(null)}>
+        <div className="modal-backdrop" role="presentation" onClick={() => !cancelling && closeConfirmDialog()}>
           <div
             className="modal"
             role="dialog"
@@ -113,12 +132,17 @@ export default function MyBookingsView() {
               Bạn có chắc muốn hủy lịch &ldquo;{confirmTarget.title}&rdquo; tại {confirmTarget.roomName} vào{' '}
               {formatDateVN(confirmTarget.date)} ({confirmTarget.startTime}–{confirmTarget.endTime})?
             </p>
+            {cancelError && (
+              <p className="modal-error" role="alert">
+                {cancelError}
+              </p>
+            )}
             <div className="modal-actions">
               <button
                 type="button"
                 className="btn-secondary"
                 disabled={cancelling}
-                onClick={() => setConfirmTarget(null)}
+                onClick={closeConfirmDialog}
               >
                 Quay lại
               </button>
