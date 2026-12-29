@@ -1,0 +1,82 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (345.155ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (2.6652ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (8.1932ms)
+✔ hai lịch liền kề đều được nhận (9.4759ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (8.3389ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (4.5965ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (11.1297ms)
+✔ hủy lịch không tồn tại trả 404 (1.2233ms)
+✔ hủy lại lịch đơn đã hủy trả 409 và giữ nguyên trạng thái (238.4585ms)
+✔ hủy các buổi còn lại từ một buổi đã hủy trả 409 và không hủy các buổi sau (21.2251ms)
+✖ hủy lịch đơn đã qua ngày trả 409 và giữ trạng thái booked (5.3875ms)
+✖ hủy lịch đơn đúng thời điểm bắt đầu trả 409 và giữ trạng thái booked (8.4235ms)
+✖ hủy các buổi còn lại từ một buổi đã bắt đầu trả 409 và không hủy các buổi sau (8.8565ms)
+✔ hủy lịch đơn trước giờ bắt đầu 1 phút thành công và mở lại khung giờ (8.5146ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 788.9269
+
+✖ failing tests:
+
+test at tests\cancel-rules.test.js:58:1
+✖ hủy lịch đơn đã qua ngày trả 409 và giữ trạng thái booked (5.3875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:63:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-rules.test.js:70:1
+✖ hủy lịch đơn đúng thời điểm bắt đầu trả 409 và giữ trạng thái booked (8.4235ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:82:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-rules.test.js:89:1
+✖ hủy các buổi còn lại từ một buổi đã bắt đầu trả 409 và không hủy các buổi sau (8.8565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:107:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
