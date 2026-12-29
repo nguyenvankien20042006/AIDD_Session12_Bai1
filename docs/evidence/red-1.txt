@@ -1,0 +1,60 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (315.7581ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (2.1116ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (8.4357ms)
+✔ hai lịch liền kề đều được nhận (13.552ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (8.4384ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (4.3144ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (9.4514ms)
+✔ hủy lịch không tồn tại trả 404 (1.3663ms)
+✖ hủy lại lịch đơn đã hủy trả 409 và giữ nguyên trạng thái (255.7263ms)
+✖ hủy các buổi còn lại từ một buổi đã hủy trả 409 và không hủy các buổi sau (43.2675ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 826.5221
+
+✖ failing tests:
+
+test at tests\cancel-rules.test.js:13:1
+✖ hủy lại lịch đơn đã hủy trả 409 và giữ nguyên trạng thái (255.7263ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:22:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-rules.test.js:29:1
+✖ hủy các buổi còn lại từ một buổi đã hủy trả 409 và không hủy các buổi sau (43.2675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/AI_Driven/session12/meeting-room-booking/tests/cancel-rules.test.js:47:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
